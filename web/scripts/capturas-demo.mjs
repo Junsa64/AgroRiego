@@ -29,9 +29,16 @@ const api = (req, cuerpo) => {
       { id: 1, nombre: 'El Mezquite', superficieHa: 12, cultivo: 'Trigo', umbralHumedad: 35, productor: 'Productor de prueba' },
       { id: 2, nombre: 'Los Álamos', superficieHa: 5.5, cultivo: 'Garbanzo', umbralHumedad: 35, productor: 'Productor de prueba' },
     ] }];
+  if (ruta === '/monitoreo/panel')
+    return [200, { parcelas: [
+      { id: 1, nombre: 'El Mezquite', humedad: 31.4, estado: 'BAJO_UMBRAL', ultimaLectura: '2026-12-06T20:40:00Z', umbralHumedad: 35, regando: 'AUTOMATICO' },
+      { id: 2, nombre: 'Los Álamos', humedad: 42.8, estado: 'EN_RANGO', ultimaLectura: '2026-12-06T20:40:00Z', umbralHumedad: 35 },
+    ] }];
+  if (ruta === '/monitoreo/alertas')
+    return [200, { alertas: [{ id: 1, parcelaId: 1, parcela: 'El Mezquite', leida: false, mensaje: 'El Mezquite: humedad de 31.4 %, debajo del umbral de 35 %' }] }];
   if (ruta === '/riego/parcelas/1' && req.method === 'GET')
     return [200, { parcela: { id: 1, nombre: 'El Mezquite' }, modoAutomatico: modo, umbralHumedad: 35, humedadObjetivo: 45,
-      tieneValvula: true, programas, riegoActivo: modo ? riegos[0] : null, riegos: modo ? riegos : riegos.slice(1) }];
+      tieneValvula: true, valvula: { codigo: 'VL-0031', estado: 'EN_LINEA' }, programas, riegoActivo: modo ? riegos[0] : null, riegos: modo ? riegos : riegos.slice(1) }];
   if (ruta === '/riego/parcelas/1/programas' && req.method === 'POST') {
     const choque = programas.find((p) => p.dias.some((d) => cuerpo.dias.includes(d)));
     if (choque) return [409, { error: 'Este horario se empalma con el riego de las 06:00 (lun, mié, vie)' }];
@@ -84,7 +91,8 @@ const capturar = async (nombre, completa = true) => {
 
 await pagina.goto(`${base}/panel`);
 await pagina.getByRole('heading', { name: 'Mis parcelas' }).waitFor();
-await capturar('01-panel-con-enlace-de-riego');
+await pagina.getByLabel('Humedad de El Mezquite').waitFor();
+await capturar('01-panel-humedad-y-alertas');
 
 await pagina.goto(`${base}/parcelas/1/riego`);
 await pagina.getByRole('status').waitFor();
@@ -97,6 +105,10 @@ await pagina.getByRole('alert').scrollIntoViewIfNeeded();
 await capturar('03-programa-empalmado', false);
 
 await pagina.getByRole('button', { name: 'Desactivar modo automático' }).click();
+await pagina.getByRole('button', { name: 'Iniciar riego' }).click();
+await pagina.getByRole('button', { name: 'Sí, iniciar riego' }).waitFor();
+await pagina.evaluate(() => window.scrollTo(0, 0));
+await capturar('04a-riego-manual-confirmar', false);
 await pagina.getByRole('button', { name: 'Activar modo automático' }).waitFor();
 await pagina.evaluate(() => window.scrollTo(0, 0));
 await capturar('04-modo-automatico-desactivado');
