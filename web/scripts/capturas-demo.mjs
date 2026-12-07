@@ -109,11 +109,11 @@ await pagina.getByRole('alert').scrollIntoViewIfNeeded();
 await capturar('03-programa-empalmado', false);
 
 await pagina.getByRole('button', { name: 'Desactivar modo automático' }).click();
-await pagina.getByRole('button', { name: 'Iniciar riego' }).click();
+await pagina.getByRole('button', { name: 'Iniciar riego', exact: true }).click();
 await pagina.getByRole('button', { name: 'Sí, iniciar riego' }).waitFor();
 await pagina.evaluate(() => window.scrollTo(0, 0));
 await capturar('04a-riego-manual-confirmar', false);
-await pagina.getByRole('button', { name: 'Activar modo automático' }).waitFor();
+await pagina.getByRole('button', { name: 'Activar modo automático', exact: true }).waitFor();
 await pagina.evaluate(() => window.scrollTo(0, 0));
 await capturar('04-modo-automatico-desactivado');
 
