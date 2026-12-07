@@ -15,7 +15,14 @@ export async function prepararEntorno() {
 
   const reloj = { actual: new Date('2026-11-02T15:00:00Z') };
   const correos = [];
+  // Doble de las válvulas: registra los comandos en lugar de publicarlos por MQTT
+  const comandos = [];
+  const valvulas = {
+    abrir: async (codigo) => comandos.push(`ABRIR ${codigo}`),
+    cerrar: async (codigo) => comandos.push(`CERRAR ${codigo}`),
+  };
   const app = crearApp({
+    valvulas,
     pool,
     secreto: 'secreto-de-pruebas',
     now: () => reloj.actual,
@@ -32,7 +39,7 @@ export async function prepararEntorno() {
     return agente;
   };
 
-  return { pool, app, reloj, correos, semilla, iniciarSesion };
+  return { pool, app, reloj, correos, semilla, iniciarSesion, valvulas, comandos };
 }
 
 export const avanzarMinutos = (reloj, minutos) => {

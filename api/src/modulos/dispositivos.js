@@ -102,5 +102,12 @@ export async function procesarLectura(pool, codigo, datos, { registro = console 
      bateria = COALESCE($2, bateria) WHERE id = $1`,
     [dispositivo.id, bateria],
   );
-  return { descartada: false, dispositivoId: dispositivo.id };
+  return {
+    descartada: false,
+    dispositivoId: dispositivo.id,
+    parcelaId: dispositivo.parcela_id,
+    tipo: dispositivo.tipo,
+    humedad,
+    bateria,
+  };
 }

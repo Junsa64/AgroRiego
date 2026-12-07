@@ -4,6 +4,14 @@ import cookieParser from 'cookie-parser';
 import { middlewareSesion, rutasAutenticacion } from './modulos/autenticacion.js';
 import { rutasParcelas } from './modulos/parcelas.js';
 import { rutasDispositivos } from './modulos/dispositivos.js';
+import { rutasRiego } from './modulos/riego.js';
+import { rutasAlertas } from './modulos/alertas.js';
+
+// Sin adaptador IoT (pruebas o MQTT apagado) los comandos de válvula solo se registran.
+const valvulasSinConexion = {
+  abrir: async (codigo) => console.log(`[válvula] abrir ${codigo}`),
+  cerrar: async (codigo) => console.log(`[válvula] cerrar ${codigo}`),
+};
 
 export function crearApp({
   pool,
@@ -13,6 +21,7 @@ export function crearApp({
   urlApp = process.env.URL_APP ?? 'http://localhost:5173',
   // La cookie «secure» solo funciona por HTTPS; en el ambiente de pruebas por HTTP queda en false.
   produccion = process.env.COOKIE_SEGURA === 'true',
+  valvulas = valvulasSinConexion,
 } = {}) {
   if (!secreto) throw new Error('Falta la variable JWT_SECRETO');
 
@@ -26,6 +35,8 @@ export function crearApp({
   app.use('/api/auth', rutasAutenticacion({ pool, secreto, now, enviarCorreo, urlApp, produccion }));
   app.use('/api/parcelas', rutasParcelas({ pool }));
   app.use('/api/dispositivos', rutasDispositivos({ pool }));
+  app.use('/api/riego', rutasRiego({ pool, valvulas, now }));
+  app.use('/api/alertas', rutasAlertas({ pool }));
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
 
