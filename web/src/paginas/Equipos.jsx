@@ -24,12 +24,22 @@ export default function Equipos() {
   const [error, setError] = useState('');
   const [escaneando, setEscaneando] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const [alertas, setAlertas] = useState([]);
 
   const cargarDispositivos = useCallback(() => {
     api('/dispositivos')
       .then((d) => setDispositivos(d.dispositivos))
       .catch((err) => setError(err.message));
+    // HU-12: bandeja de avisos de equipo (si falla, la pantalla de equipos sigue funcionando)
+    api('/alertas')
+      .then((d) => setAlertas(d.alertas))
+      .catch(() => {});
   }, []);
+
+  const atender = async (alertaId) => {
+    await api(`/alertas/${alertaId}/atender`, { metodo: 'POST' }).catch(() => {});
+    cargarDispositivos();
+  };
 
   useEffect(() => {
     api('/parcelas')
@@ -113,6 +123,30 @@ export default function Equipos() {
           {enviando ? 'Vinculando…' : 'Vincular equipo'}
         </button>
       </form>
+
+      {alertas.some((a) => !a.atendida) && (
+        <section aria-label="Avisos de equipo">
+          <h2 className="subtitulo">Avisos</h2>
+          <ul className="lista">
+            {alertas
+              .filter((a) => !a.atendida)
+              .map((a) => (
+                <li key={a.id} className={`tarjeta-equipo aviso-${a.tipo === 'SIN_CONEXION' ? 'critico' : 'aviso'}`}>
+                  <div>
+                    <span className="nombre">{a.tipo === 'SIN_CONEXION' ? 'Sin conexión' : 'Batería baja'}</span>
+                    <span className="detalle">
+                      {a.mensaje}
+                      {a.parcela ? ` · ${a.parcela}` : ''}
+                    </span>
+                  </div>
+                  <button type="button" className="enlace" onClick={() => atender(a.id)}>
+                    Atendido
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </section>
+      )}
 
       <h2 className="subtitulo">Equipo instalado</h2>
       <ul className="lista" aria-label="Equipos">

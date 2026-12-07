@@ -62,6 +62,9 @@ export default function Panel() {
                     </span>
                     <span className="detalle">Umbral de humedad: {p.umbralHumedad} %</span>
                   </Link>
+                  <Link to={`/parcelas/${p.id}/riego`} className="enlace-riego">
+                    Riego de {p.nombre}
+                  </Link>
                 </li>
               ))}
             </ul>

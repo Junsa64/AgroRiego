@@ -93,3 +93,14 @@ a { color: var(--verde); }
 
 .escaner { display: flex; flex-direction: column; gap: 10px; }
 .video-escaner { width: 100%; border-radius: 14px; background: #000; aspect-ratio: 4 / 3; object-fit: cover; }
+
+/* Sprint 3 · riego programado y automático, avisos de equipo */
+.enlace-riego { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--verde, #1E6B47); font-weight: 700; text-decoration: underline; }
+.pastilla.agua { background: #E3EEF8; color: #1C64A8; }
+.dias { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.dias legend { width: 100%; margin-bottom: 6px; }
+.chip { min-height: 44px; min-width: 52px; border-radius: 999px; border: 1px solid var(--borde); background: #fff; font: inherit; font-weight: 700; color: #14211A; }
+.chip.activo { background: #1E6B47; border-color: #1E6B47; color: #fff; }
+.boton.secundario { background: #fff; border: 1px solid #1E6B47; color: #1E6B47; }
+.aviso-critico { border-left: 4px solid #9B1C12; }
+.aviso-aviso { border-left: 4px solid #B45309; }

@@ -6,7 +6,7 @@ on:
 
 jobs:
   api:
-    name: API (HU-01, HU-03, HU-04)
+    name: API (HU-01, HU-03, HU-04, HU-08, HU-09, HU-12)
     runs-on: ubuntu-latest
     services:
       postgres:

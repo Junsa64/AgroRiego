@@ -5,6 +5,7 @@ import Restablecer from './paginas/Restablecer.jsx';
 import Panel from './paginas/Panel.jsx';
 import FormParcela from './paginas/FormParcela.jsx';
 import Equipos from './paginas/Equipos.jsx';
+import Riego from './paginas/Riego.jsx';
 
 function Inicio() {
   const { usuario } = useSesion();
@@ -39,6 +40,14 @@ export default function App() {
         element={
           <RutaProtegida rol="PRODUCTOR">
             <FormParcela />
+          </RutaProtegida>
+        }
+      />
+      <Route
+        path="/parcelas/:id/riego"
+        element={
+          <RutaProtegida rol="PRODUCTOR">
+            <Riego />
           </RutaProtegida>
         }
       />
