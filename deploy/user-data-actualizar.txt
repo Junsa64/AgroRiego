@@ -1,0 +1,22 @@
+Content-Type: multipart/mixed; boundary="//"
+MIME-Version: 1.0
+
+--//
+Content-Type: text/cloud-config; charset="us-ascii"
+MIME-Version: 1.0
+
+#cloud-config
+cloud_final_modules:
+- [scripts-user, always]
+
+--//
+Content-Type: text/x-shellscript; charset="us-ascii"
+MIME-Version: 1.0
+
+#!/bin/bash
+# Actualiza AgroRiego a la rama sprint-3 en cada arranque, programa el apagado y envia una lectura de demostracion
+systemd-run --on-calendar="2026-12-08 06:59:00 UTC" /sbin/shutdown -h now || true
+cd /opt/agroriego && git fetch origin && git checkout -B sprint-3 origin/sprint-3 && docker compose up -d --build > /var/log/agroriego-actualizacion.log 2>&1
+sleep 40
+cd /opt/agroriego/simulador && docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine sh -c "npm install --silent && node index.js --codigo HS-0142 --humedad 30 --bateria 12 --una-vez --url mqtt://127.0.0.1:1883" >> /var/log/agroriego-actualizacion.log 2>&1
+--//--

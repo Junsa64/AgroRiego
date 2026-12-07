@@ -61,3 +61,7 @@ Apagada no cobra cómputo ni IP pública; solo el disco.
 Para apagarla a mano:
 
 EC2 → selecciona la instancia → **Instance state → Stop**. Los datos se conservan; al encenderla cambia la IP pública.
+
+## 6. Actualizar en cada arranque (Sprint 3)
+
+`user-data-actualizar.txt` es el *user data* que tiene la instancia desde el 6 de diciembre de 2026. En cada arranque descarga la rama `sprint-3`, reconstruye los contenedores, programa el apagado automático y envía una lectura de demostración de HS-0142 (30 % de humedad, 12 % de batería). Para publicar una versión nueva basta con detener y volver a encender la instancia; al encenderla cambia la IP pública.
