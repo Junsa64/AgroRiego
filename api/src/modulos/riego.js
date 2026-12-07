@@ -179,6 +179,9 @@ export function rutasRiego({ pool, valvulas, now = () => new Date() }) {
         umbralHumedad: parcela.umbral_humedad,
         humedadObjetivo: parcela.humedad_objetivo,
         tieneValvula: Boolean(await valvulaDe(pool, parcela.id)),
+        valvula:
+          (await pool.query(`SELECT codigo, estado FROM dispositivos WHERE parcela_id = $1 AND tipo = 'VALVULA' ORDER BY codigo LIMIT 1`, [parcela.id]))
+            .rows[0] ?? null,
         programas: programas.map(programaAJson),
         riegoActivo: riegos.find((r) => !r.fin) ? riegoAJson(riegos.find((r) => !r.fin)) : null,
         riegos: riegos.map(riegoAJson),

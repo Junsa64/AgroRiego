@@ -6,6 +6,7 @@ import { rutasParcelas } from './modulos/parcelas.js';
 import { rutasDispositivos } from './modulos/dispositivos.js';
 import { rutasRiego } from './modulos/riego.js';
 import { rutasAlertas } from './modulos/alertas.js';
+import { rutasMonitoreo } from './modulos/monitoreo.js';
 
 // Sin adaptador IoT (pruebas o MQTT apagado) los comandos de válvula solo se registran.
 const valvulasSinConexion = {
@@ -37,6 +38,7 @@ export function crearApp({
   app.use('/api/dispositivos', rutasDispositivos({ pool }));
   app.use('/api/riego', rutasRiego({ pool, valvulas, now }));
   app.use('/api/alertas', rutasAlertas({ pool }));
+  app.use('/api/monitoreo', rutasMonitoreo({ pool, valvulas, now }));
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
 

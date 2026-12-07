@@ -4,6 +4,7 @@ import { migrar } from './migrate.js';
 import { iniciarAdaptadorIoT, crearValvulasMqtt } from './iot/adaptador.js';
 import { ejecutarProgramas, evaluarHumedad } from './modulos/riego.js';
 import { revisarEquipos, registrarLectura } from './modulos/alertas.js';
+import { registrarHumedad } from './modulos/monitoreo.js';
 
 const pool = crearPool();
 await migrar(pool);
@@ -17,6 +18,9 @@ const cliente = iniciarAdaptadorIoT({
     const ahora = new Date();
     await registrarLectura(pool, { dispositivoId: lectura.dispositivoId, bateria: lectura.bateria, ahora }, { avisar });
     if (lectura.tipo === 'SENSOR') {
+      await registrarHumedad(pool, { parcelaId: lectura.parcelaId, humedad: lectura.humedad, ahora }, {
+        notificar: async (a) => console.log(`[alerta al productor] ${a.parcela_nombre}: humedad ${a.humedad} %`),
+      });
       await evaluarHumedad(pool, valvulas, { parcelaId: lectura.parcelaId, humedad: lectura.humedad, ahora });
     }
   },
