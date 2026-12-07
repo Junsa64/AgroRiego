@@ -11,13 +11,23 @@ export function siguienteLectura(anterior, aleatorio = Math.random) {
 }
 
 export function leerArgumentos(argv) {
-  const opciones = { codigos: [], rapido: false, unaVez: false, url: process.env.MQTT_URL ?? 'mqtt://localhost:1883' };
+  const opciones = {
+    codigos: [],
+    rapido: false,
+    unaVez: false,
+    url: process.env.MQTT_URL ?? 'mqtt://localhost:1883',
+    humedad: 42,
+    bateria: 95,
+  };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--rapido') opciones.rapido = true;
     else if (arg === '--una-vez') opciones.unaVez = true;
     else if (arg === '--url') opciones.url = argv[++i];
     else if (arg === '--codigo') opciones.codigos.push(String(argv[++i]).toUpperCase());
+    // Sprint 3: valores iniciales para demostrar el riego automático (HU-09) y la batería baja (HU-12)
+    else if (arg === '--humedad') opciones.humedad = Number(argv[++i]);
+    else if (arg === '--bateria') opciones.bateria = Number(argv[++i]);
   }
   if (!opciones.codigos.length) opciones.codigos.push('HS-0161');
   opciones.intervaloMs = opciones.rapido ? 10_000 : 5 * 60_000;

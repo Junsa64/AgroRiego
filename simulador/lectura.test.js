@@ -18,3 +18,10 @@ test('--rapido publica cada 10 s y sin opciones cada 5 min', () => {
 test('acepta varios códigos y los pone en mayúsculas', () => {
   assert.deepEqual(leerArgumentos(['--codigo', 'hs-0161', '--codigo', 'HS-0162']).codigos, ['HS-0161', 'HS-0162']);
 });
+
+test('Sprint 3 · acepta --humedad y --bateria para demostrar HU-09 y HU-12', () => {
+  const o = leerArgumentos(['--codigo', 'hs-0142', '--humedad', '30', '--bateria', '12']);
+  assert.deepEqual(o.codigos, ['HS-0142']);
+  assert.equal(o.humedad, 30);
+  assert.equal(o.bateria, 12);
+});
