@@ -39,6 +39,10 @@ const api = (req, cuerpo) => {
   if (ruta === '/riego/parcelas/1' && req.method === 'GET')
     return [200, { parcela: { id: 1, nombre: 'El Mezquite' }, modoAutomatico: modo, umbralHumedad: 35, humedadObjetivo: 45,
       tieneValvula: true, valvula: { codigo: 'VL-0031', estado: 'EN_LINEA' }, programas, riegoActivo: modo ? riegos[0] : null, riegos: modo ? riegos : riegos.slice(1) }];
+  if (ruta === '/riego/parcelas/1/automatico' && req.method === 'PUT') {
+    modo = cuerpo.activo;
+    return [200, { modoAutomatico: modo, umbralHumedad: 35, humedadObjetivo: 45 }];
+  }
   if (ruta === '/riego/parcelas/1/programas' && req.method === 'POST') {
     const choque = programas.find((p) => p.dias.some((d) => cuerpo.dias.includes(d)));
     if (choque) return [409, { error: 'Este horario se empalma con el riego de las 06:00 (lun, mié, vie)' }];
