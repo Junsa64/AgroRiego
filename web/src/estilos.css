@@ -104,3 +104,11 @@ a { color: var(--verde); }
 .boton.secundario { background: #fff; border: 1px solid #1E6B47; color: #1E6B47; }
 .aviso-critico { border-left: 4px solid #9B1C12; }
 .aviso-aviso { border-left: 4px solid #B45309; }
+
+/* Sprint 2 · humedad en el panel, riego manual y alertas */
+.humedad { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.humedad .cifra { font-size: 32px; font-weight: 800; line-height: 1; }
+.humedad.critico .cifra { color: #9B1C12; }
+.humedad.bien .cifra { color: #1E6B47; }
+.boton.agua { background: #1C64A8; color: #fff; border: 0; }
+.bandeja a { text-decoration: none; color: inherit; }

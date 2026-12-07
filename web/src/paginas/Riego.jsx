@@ -20,6 +20,8 @@ export default function Riego() {
   const [aviso, setAviso] = useState('');
   const [umbral, setUmbral] = useState('35');
   const [objetivo, setObjetivo] = useState('45');
+  const [confirmando, setConfirmando] = useState(false);
+  const [resultado, setResultado] = useState('');
 
   const cargar = useCallback(() => {
     api(`/riego/parcelas/${id}`)
@@ -75,6 +77,21 @@ export default function Riego() {
     }
   };
 
+  // HU-07 · Riego manual con confirmación
+  const riegoManual = async (accion) => {
+    setAviso('');
+    setResultado('');
+    try {
+      const r = await api(`/monitoreo/parcelas/${id}/riego`, { metodo: 'POST', cuerpo: { accion } });
+      setConfirmando(false);
+      if (r.duracionMin != null) setResultado(`Riego detenido. Duración: ${r.duracionMin} min`);
+      cargar();
+    } catch (err) {
+      setConfirmando(false);
+      setAviso(err.message);
+    }
+  };
+
   if (error) return <p className="alerta" role="alert">{error}</p>;
   if (!datos) return <p className="cargando">Cargando riego…</p>;
 
@@ -92,6 +109,28 @@ export default function Riego() {
       </p>
       {!datos.tieneValvula && <p className="alerta">Esta parcela no tiene válvula vinculada: pide al técnico que la instale.</p>}
       {aviso && <p className="alerta" role="alert">{aviso}</p>}
+
+      <section className="tarjeta formulario" aria-label="Riego manual">
+        <h2>Riego manual</h2>
+        {datos.valvula && datos.valvula.estado !== 'EN_LINEA' ? (
+          <>
+            <button type="button" className="boton primario" disabled>Iniciar riego</button>
+            <p className="nota">Equipo sin conexión</p>
+          </>
+        ) : datos.riegoActivo ? (
+          <button type="button" className="boton secundario" onClick={() => riegoManual('DETENER')}>Detener</button>
+        ) : confirmando ? (
+          <div className="dos-columnas">
+            <button type="button" className="boton secundario" onClick={() => setConfirmando(false)}>Cancelar</button>
+            <button type="button" className="boton agua" onClick={() => riegoManual('INICIAR')}>Sí, iniciar riego</button>
+          </div>
+        ) : (
+          <button type="button" className="boton primario" disabled={!datos.tieneValvula} onClick={() => setConfirmando(true)}>
+            Iniciar riego
+          </button>
+        )}
+        {resultado && <p className="exito">{resultado}</p>}
+      </section>
 
       <section className="tarjeta formulario" aria-label="Riego automático">
         <h2>Riego automático por humedad</h2>
